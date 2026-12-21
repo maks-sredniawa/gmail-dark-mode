@@ -5,4 +5,5 @@ title: Dark Mode for Gmail
 description: A Chrome extension that makes the whole of Gmail dark, message bodies included.
 maksforge:
   icon: /assets/icons/gmail-dark-mode.webp
-  status: building
+  status: live
+  chrome: https://chromewebstore.google.com/detail/dark-mode-for-gmail-unoff/pmboaadpeifbjllaapblkhcgcdkicabd
