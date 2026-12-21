@@ -19,4 +19,8 @@
   html.gdm-on img[src*="logo_gmail"] {
     filter: none;
   }
+
+  html.gdm-on img.gdm-dark-icon {
+    filter: none;
+  }
 }

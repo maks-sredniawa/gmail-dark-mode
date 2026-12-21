@@ -6,11 +6,23 @@
   <style>
     body { margin: 0; font: 14px sans-serif; background: rgb(248, 250, 253); color: rgb(32, 33, 36); }
     .msg { padding: 16px; background: #fff; }
+    .field { width: 300px; border: 0; outline: 0; padding: 4px; font: bold 20px sans-serif; color: #222; background-color: transparent; }
+    .sprite { width: 32px; height: 32px; background-image: url("https://www.gstatic.com/images/icons/material/system_gm/1x/attachment_black_20dp.png"); }
+    .starred { background-image: url("https://www.gstatic.com/images/icons/material/system_gm/1x/star_orange700_20dp.png"); }
     .banner { width: 64px; height: 32px; background-image: url("/pixel.png"); }
   </style>
 </head>
 <body>
   <header><img id="wordmark" src="/logo_gmail_lockup_default_1x_r7.png" alt="Gmail" width="109" height="40"></header>
+  <div id="search-row" style="background:#fff">
+    <input id="search" class="field" name="q" value="typed search" style="background-image: url('data:image/gif;base64,R0lGODlhAQABAID/AMDAwAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==')">
+    <div id="editor" class="field" contenteditable="true" style="background-image: url('/pixel.png'); background-repeat: no-repeat; background-size: 1px"></div>
+    <img id="paperclip" class="sprite" src="/mail/u/0/images/cleardot.gif" alt="">
+    <img id="star" class="sprite starred" src="/mail/u/0/images/cleardot.gif" alt="">
+    <div id="add-on" style="width:32px;height:32px;background-image:url('https://fonts.gstatic.com/s/i/googlematerialicons/add/v21/black-24dp/1x/gm_add_black_24dp.png')"></div>
+    <div id="calendar" style="width:32px;height:32px;background-image:url('https://www.gstatic.com/companion/icon_assets/calendar_2026_2x.png')"></div>
+    <img id="black-icon" src="https://www.gstatic.com/images/icons/material/system/1x/event_black_24dp.png" alt="" width="32" height="32">
+  </div>
   <main class="a3s">
     <div class="msg">
       <p>A message body with <a href="#">a link</a>.</p>
@@ -30,6 +42,6 @@
       <img id="red" src="/swatch-220-30-30.svg" alt="" width="32" height="32">
     </div>
   </main>
-  <iframe id="switcher" src="https://ogs.google.com/u/0/widget/account" width="240" height="80"></iframe>
+  <iframe id="switcher" src="https://ogs.google.com/u/0/widget/account" width="240" height="120"></iframe>
 </body>
 </html>

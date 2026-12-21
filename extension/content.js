@@ -23,16 +23,6 @@ function report(gmailDark) {
 const BACKGROUND_PICTURE = '[style*="background" i][style*="url(" i], [background]';
 let markQueued = false;
 
-function hasText(el) {
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) if (walker.currentNode.data.trim()) return true;
-  return false;
-}
-
-function isPicture(el) {
-  return !hasText(el) || getComputedStyle(el).backgroundSize === 'cover';
-}
-
 function markPictures() {
   markQueued = false;
   if (!root.classList.contains('gdm-on')) return;
@@ -40,6 +30,7 @@ function markPictures() {
     const picture = isPicture(el);
     if (el.classList.contains('gdm-picture') !== picture) el.classList.toggle('gdm-picture', picture);
   }
+  markDarkIcons();
 }
 
 function queueMarkPictures() {
@@ -76,7 +67,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['class'] });
-new MutationObserver(queueMarkPictures).observe(root, { childList: true, subtree: true });
+watchPictures(queueMarkPictures);
 
 // Gmail swaps its theme in place when it is changed in Settings, without a reload.
 setInterval(apply, 2000);
