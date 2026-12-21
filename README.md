@@ -8,8 +8,6 @@ those too.
 
 Website: [maksforge.com/gmail-dark-mode](https://maksforge.com/gmail-dark-mode/) · [Privacy policy](https://maksforge.com/gmail-dark-mode/privacy-policy)
 
-In development: not yet on the Chrome Web Store.
-
 ## How it works
 
 Gmail keeps its colours in obfuscated class names that change without notice, so the extension
@@ -30,7 +28,11 @@ inverting it back to light, and marks the toolbar icon in that tab with `!` to s
   dark mode on, where it keeps their avatars and icons in their colours
 - No tracking, no data collection, no network requests
 
-## Install from source
+## Install
+
+**Chrome Web Store:** [Dark Mode for Gmail (Unofficial)](https://chromewebstore.google.com/detail/dark-mode-for-gmail-unoff/pmboaadpeifbjllaapblkhcgcdkicabd)
+
+**From source:**
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.

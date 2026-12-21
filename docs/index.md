@@ -8,8 +8,6 @@ title: Dark Mode for Gmail
 **A free Chrome extension that makes the whole of Gmail on the web dark, message bodies included.**
 No account, no tracking, no network requests. Unofficial, not affiliated with Google.
 
-In development: not yet on the Chrome Web Store.
-
 ## Why another dark mode
 
 Gmail's own Dark theme darkens the frame around your mail, but HTML emails such as newsletters,
