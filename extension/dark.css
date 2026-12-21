@@ -19,4 +19,9 @@
   html.gdm-on img[src*="logo_gmail"] {
     filter: none;
   }
+
+  /* Gmail draws its own icons, mostly black, as the background of a clear image: left inverted, they show light. */
+  html.gdm-on img:is([src*="/images/cleardot.gif"], [src*="gstatic.com/"]:is([src*="_black_"], [src*="/black-"], [src*="_grey"], [src*="_gray"], [src*="_nv"])) {
+    filter: none;
+  }
 }

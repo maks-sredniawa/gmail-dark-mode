@@ -15,7 +15,10 @@ PAGE = (ROOT / "test" / "gmail.html").read_text()
 SWITCHER = """<!doctype html><html><head><style>.sprite { display: inline-block; width: 32px; height: 32px; background: url(/swatch-200-170-120.svg) }</style></head>
 <body style="margin:0;background:#fff;color:#202124">
 <img id="avatar" src="/swatch-200-170-120.svg" alt="" width="32" height="32"><span id="sprite" class="sprite"></span><span id="label">Account</span>
+<input id="field" value="typed" style="background-image:url(/pixel.png)"><span id="dark-icon" class="sprite" style="background-image:url(https://www.gstatic.com/images/icons/material/system_gm/1x/add_black_24dp.png)"></span>
 </body></html>"""
+BLACK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect x="8" y="8" width="16" height="16" fill="#000"/></svg>'
+CLEAR = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
 PIXEL = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
 )
@@ -40,10 +43,14 @@ def check(name, actual, expected):
 
 def serve(route):
     url = route.request.url
-    if url.startswith("https://mail.google.com/mail/"):
+    if url.endswith("/cleardot.gif"):
+        route.fulfill(status=200, content_type="image/svg+xml", body=CLEAR)
+    elif url.startswith("https://mail.google.com/mail/"):
         route.fulfill(status=200, content_type="text/html", body=PAGE)
     elif url.startswith("https://ogs.google.com/u/0/widget/"):
         route.fulfill(status=200, content_type="text/html", body=SWITCHER)
+    elif "gstatic.com" in url and "black" in url:
+        route.fulfill(status=200, content_type="image/svg+xml", body=BLACK_ICON)
     elif url.endswith(".png"):
         route.fulfill(status=200, content_type="image/png", body=PIXEL)
     elif "/swatch-" in url:
@@ -152,6 +159,14 @@ with sync_playwright() as p:
     check("a picture in a message opened later is turned back once", (filter_of("#late-tile"), filter_of("#late-icon")), (INVERT_BACK, "none"))
     check("<picture> is turned back once", (filter_of("#picture"), filter_of("#picture-img")), (INVERT_BACK, "none"))
     check("the Gmail wordmark stays inverted", filter_of("#wordmark"), "none")
+    check("typed search text stays light on dark", (filter_of("#search"), readable_light_on_dark("#search")), ("none", True))
+    page.locator("#editor").press_sequentially("typed text")
+    page.wait_for_timeout(300)
+    check("text typed in an editor stays light on dark", (filter_of("#editor"), readable_light_on_dark("#editor")), ("none", True))
+    for icon in ("#paperclip", "#add-on", "#black-icon"):
+        check(f"the black icon {icon} shows light on dark", readable_light_on_dark(icon), True)
+    check("a coloured Google icon is turned back", filter_of("#calendar"), INVERT_BACK)
+    check("fields and black icons in Google's menus are left inverted", tuple(page.frame_locator("#switcher").locator(s).evaluate("el => getComputedStyle(el).filter") for s in ("#field", "#dark-icon")), ("none", "none"))
     tan = shown_colour("#tan")
     check("an everyday colour in a photo stays close", max(abs(a - b) for a, b in zip(tan, (200, 170, 120))) <= 16, True)
     r, g, b = shown_colour("#red")

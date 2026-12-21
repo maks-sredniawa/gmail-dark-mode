@@ -23,16 +23,6 @@ function report(gmailDark) {
 const BACKGROUND_PICTURE = '[style*="background" i][style*="url(" i], [background]';
 let markQueued = false;
 
-function hasText(el) {
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) if (walker.currentNode.data.trim()) return true;
-  return false;
-}
-
-function isPicture(el) {
-  return !hasText(el) || getComputedStyle(el).backgroundSize === 'cover';
-}
-
 function markPictures() {
   markQueued = false;
   if (!root.classList.contains('gdm-on')) return;
