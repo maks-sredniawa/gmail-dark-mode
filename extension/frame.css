@@ -6,4 +6,8 @@
   html.gdm-frame-on :is(picture, .gdm-picture) :is(img, video, canvas, picture, .gdm-picture) {
     filter: none;
   }
+
+  html.gdm-frame-on img.gdm-dark-icon {
+    filter: none;
+  }
 }

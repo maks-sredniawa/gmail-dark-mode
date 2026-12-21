@@ -12,6 +12,7 @@ function markPictures() {
     const picture = isPicture(el);
     if (el.classList.contains('gdm-picture') !== picture) el.classList.toggle('gdm-picture', picture);
   }
+  markDarkIcons();
 }
 
 function queueMarkPictures() {
@@ -30,6 +31,6 @@ if (ancestors.length && ancestors[ancestors.length - 1] === 'https://mail.google
     if (msg.type === 'gdmFrames') followGmail(msg.on);
   });
   chrome.runtime.sendMessage({ type: 'gdmFrameAsk' }).then(followGmail);
-  new MutationObserver(queueMarkPictures).observe(root, { childList: true, subtree: true });
+  watchPictures(queueMarkPictures);
   addEventListener('load', queueMarkPictures);
 }

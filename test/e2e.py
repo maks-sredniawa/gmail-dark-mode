@@ -16,6 +16,8 @@ SWITCHER = """<!doctype html><html><head><style>.sprite { display: inline-block;
 <body style="margin:0;background:#fff;color:#202124">
 <img id="avatar" src="/swatch-200-170-120.svg" alt="" width="32" height="32"><span id="sprite" class="sprite"></span><span id="label">Account</span>
 <input id="field" value="typed" style="background-image:url(/pixel.png)"><span id="dark-icon" class="sprite" style="background-image:url(https://www.gstatic.com/images/icons/material/system_gm/1x/add_black_24dp.png)"></span>
+<img id="dark-img" src="https://www.gstatic.com/images/icons/material/system_gm/1x/add_black_24dp.png" alt="" width="32" height="32">
+<img id="dark-sprite" class="sprite" src="/images/cleardot.gif" alt="" style="background-image:url(https://www.gstatic.com/images/icons/material/system_gm/1x/attachment_black_20dp.png)">
 </body></html>"""
 BLACK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect x="8" y="8" width="16" height="16" fill="#000"/></svg>'
 CLEAR = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
@@ -23,6 +25,27 @@ PIXEL = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
 )
 SWATCH = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="rgb({rgb})"/></svg>'
+GSTATIC = "https://www.gstatic.com/images/icons/material/system_gm/1x/"
+DARK_ICONS = [
+    GSTATIC + "attachment_black_20dp.png",
+    GSTATIC + "arrow_drop_down_black_20dp.png",
+    GSTATIC + "add_black.png",
+    GSTATIC + "add-black-24dp.png",
+    GSTATIC + "add_n700_24dp.png",
+    GSTATIC + "keyboard_arrow_left_baseline_n900_20dp.png",
+    "https://ssl.gstatic.com/ui/v1/icons/mail/gm3/1x/chevron_left_baseline_nv700_20dp.png",
+    "https://fonts.gstatic.com/s/i/googlematerialicons/add/v21/black-24dp/1x/gm_add_black_24dp.png",
+    "https://www.gstatic.com/images/icons/material/system_gm/2x/shopping_cart_gm_grey_24dp.png",
+    "https://www.gstatic.com/images/icons/material/system/2x/more_horiz_grey600_24dp.png",
+    "https://ci3.googleusercontent.com/meips/abc=s0-d-e1-ft#" + GSTATIC + "event_black_24dp.png",
+]
+COLOURED_ICONS = [
+    GSTATIC + "star_orange700_20dp.png",
+    GSTATIC + "star_purple500_20dp.png",
+    GSTATIC + "check_baseline_p900_20dp.png",
+    GSTATIC + "check_baseline_p700_20dp.png",
+    "https://www.gstatic.com/companion/icon_assets/calendar_2026_2x.png",
+]
 INVERT_BACK = "invert(1) hue-rotate(180deg)"
 ON = ["", "Gmail dark mode: on — click to turn off"]
 OFF = ["off", "Gmail dark mode: off — click to turn on"]
@@ -96,6 +119,40 @@ with sync_playwright() as p:
         frame = page.frame_locator("#switcher")
         return tuple(frame.locator(s).evaluate("el => getComputedStyle(el).filter") for s in ("#avatar", "#sprite", "#label"))
 
+    def icons_without_filter(frame, urls, wanted):
+        """Lists the icons, as an <img src> and as a sprite on cleardot.gif, whose filter is not the wanted one."""
+        frame.evaluate(
+            """(urls) => {
+                const box = document.createElement('div');
+                box.id = 'icon-names';
+                for (const url of urls) {
+                    const direct = new Image(20, 20);
+                    direct.src = url;
+                    const sprite = new Image(20, 20);
+                    sprite.src = '/images/cleardot.gif';
+                    sprite.style.backgroundImage = `url("${url}")`;
+                    box.append(direct, sprite);
+                }
+                document.body.append(box);
+            }""",
+            urls,
+        )
+        page.wait_for_timeout(500)
+        return frame.evaluate(
+            """(wanted) => {
+                const box = document.getElementById('icon-names');
+                const wrong = [...box.children].filter((img) => getComputedStyle(img).filter !== wanted);
+                box.remove();
+                return wrong.map((img) => img.style.backgroundImage || img.src);
+            }""",
+            wanted,
+        )
+
+    def filter_after(frame, selector, change):
+        frame.evaluate(f"(() => {{ const el = document.querySelector('{selector}'); {change} }})()")
+        page.wait_for_timeout(500)
+        return frame.evaluate(f"getComputedStyle(document.querySelector('{selector}')).filter")
+
     def text_contrast(selector, skip_left=0):
         png = base64.b64encode(page.locator(selector).screenshot()).decode()
         return page.evaluate(
@@ -167,6 +224,19 @@ with sync_playwright() as p:
         check(f"the black icon {icon} shows light on dark", readable_light_on_dark(icon), True)
     check("a coloured Google icon is turned back", filter_of("#calendar"), INVERT_BACK)
     check("fields and black icons in Google's menus are left inverted", tuple(page.frame_locator("#switcher").locator(s).evaluate("el => getComputedStyle(el).filter") for s in ("#field", "#dark-icon")), ("none", "none"))
+    check("a coloured sprite on a clear image is turned back", filter_of("#star"), INVERT_BACK)
+    for icon in ("#dark-icon", "#dark-img", "#dark-sprite"):
+        check(f"the black icon {icon} in Google's menus shows light on dark", readable_light_on_dark(f"#switcher >> internal:control=enter-frame >> {icon}"), True)
+    menu = next(f for f in page.frames if f.url.startswith("https://ogs.google.com/"))
+    for place, frame in (("Gmail", page.main_frame), ("Google's menus", menu)):
+        check(f"one-colour icon names in {place} are left inverted", icons_without_filter(frame, DARK_ICONS, "none"), [])
+        check(f"coloured icon names in {place} are turned back", icons_without_filter(frame, COLOURED_ICONS, INVERT_BACK), [])
+    unstarred = filter_after(page.main_frame, "#star", "el.classList.remove('starred')")
+    starred = filter_after(page.main_frame, "#star", "el.classList.add('starred')")
+    check("a sprite that changes in place is judged again", (unstarred, starred), ("none", INVERT_BACK))
+    coloured = filter_after(menu, "#dark-img", f"el.src = '{COLOURED_ICONS[0]}'")
+    dark = filter_after(menu, "#dark-img", f"el.src = '{DARK_ICONS[0]}'")
+    check("a menu icon that changes in place is judged again", (coloured, dark), (INVERT_BACK, "none"))
     tan = shown_colour("#tan")
     check("an everyday colour in a photo stays close", max(abs(a - b) for a, b in zip(tan, (200, 170, 120))) <= 16, True)
     r, g, b = shown_colour("#red")
@@ -188,6 +258,7 @@ with sync_playwright() as p:
     check("toggling off restores Gmail", (is_dark(), filter_of("html")), (False, "none"))
     check("the toolbar icon follows a setting changed elsewhere", action_state(), OFF)
     check("toggling off restores Google's menus", switcher_filters(), ("none", "none", "none"))
+    check("toggling off restores the icons", tuple(filter_of(s) for s in ("#star", "#paperclip", "#black-icon", "#calendar")), ("none",) * 4)
     set_enabled(True)
     check("toggling on darkens again", is_dark(), True)
 

@@ -20,8 +20,7 @@
     filter: none;
   }
 
-  /* Gmail draws its own icons, mostly black, as the background of a clear image: left inverted, they show light. */
-  html.gdm-on img:is([src*="/images/cleardot.gif"], [src*="gstatic.com/"]:is([src*="_black_"], [src*="/black-"], [src*="_grey"], [src*="_gray"], [src*="_nv"])) {
+  html.gdm-on img.gdm-dark-icon {
     filter: none;
   }
 }

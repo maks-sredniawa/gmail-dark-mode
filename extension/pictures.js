@@ -15,3 +15,20 @@ function isPicture(el) {
   if (DARK_ICON.test(backgroundImage)) return false;
   return backgroundImage.includes('url(') && (backgroundSize === 'cover' || !hasText(el));
 }
+
+function isDarkIcon(img) {
+  return DARK_ICON.test(img.currentSrc || img.src) || DARK_ICON.test(getComputedStyle(img).backgroundImage);
+}
+
+function markDarkIcons() {
+  for (const img of document.images) img.classList.toggle('gdm-dark-icon', isDarkIcon(img));
+}
+
+function watchPictures(onChange) {
+  new MutationObserver(onChange).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'src'],
+  });
+}
